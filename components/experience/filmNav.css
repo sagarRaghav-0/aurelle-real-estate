@@ -1,0 +1,55 @@
+/* Inside the film only. The original desktop navigation returns below it. */
+html[data-film-nav] .site-nav {
+  background: none !important;
+  box-shadow: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  max-width: none;
+  padding: 0 clamp(0px, 1vw, 1rem);
+  color: #fffaf1;
+}
+html[data-film-nav] .site-nav .brand-name {
+  width: 42px;
+  height: 51px;
+  line-height: 49px;
+  font-size: 0;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 22px 22px 2px 2px;
+  text-align: center;
+  overflow: hidden;
+  letter-spacing: 0;
+}
+html[data-film-nav] .brand-name::first-letter {
+  font-family: var(--font-cormorant), serif;
+  font-size: 2.1rem;
+  font-weight: 500;
+}
+html[data-film-nav] .site-nav > div,
+html[data-film-nav] .site-nav a.nav-action {
+  display: none;
+}
+html[data-film-nav] .site-nav .theme-toggle,
+html[data-film-nav] .site-nav button.nav-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  background: none;
+  border-color: transparent;
+}
+html[data-film-nav] .site-nav button.nav-action svg {
+  width: 40px;
+  height: 40px;
+  stroke-width: 1.35;
+}
+html[data-film-nav] .site-nav :focus-visible {
+  outline-color: currentColor;
+}
+@media (max-width: 640px) {
+  html[data-film-nav] .site-nav .brand-name {
+    width: 36px;
+    height: 44px;
+    line-height: 42px;
+  }
+}

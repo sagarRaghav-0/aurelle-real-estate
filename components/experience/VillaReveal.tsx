@@ -1,85 +1,81 @@
 "use client";
-
 import { useRef, type ReactNode } from "react";
-import Image from "next/image";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { experience } from "@/config/experience";
+import { film } from "@/config/film";
+import { setupFilm } from "./filmMotion";
 import styles from "./VillaReveal.module.css";
+import "./filmNav.css";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export default function VillaReveal({ children }: { children: ReactNode }) {
-  const story = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLElement>(null);
-  const caption = useRef<HTMLElement>(null);
-
-  useGSAP(() => {
-    const track = story.current;
-    const image = frame.current;
-    const text = caption.current;
-    if (!track || !image || !text) return;
-
-    const media = gsap.matchMedia();
-    // Without motion, the title, image and About stay in normal reading order.
-    media.add("(prefers-reduced-motion: no-preference) and (min-height: 560px)", () => {
-      track.dataset.animated = "true";
-
-      // The sticky frame stays still. Its opening grows with scroll position.
-      const reveal = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: track,
-          start: "top top",
-          end: () => "+=" + (track.offsetHeight - image.offsetHeight),
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      reveal
-        .fromTo(image, { "--upper": "91%", "--edge": "50%", "--lower": "9%" },
-          { "--upper": "58%", "--edge": "25%", "--lower": "3%", duration: 0.26 })
-        .to(image, { "--upper": "0%", "--edge": "0%", "--lower": "0%", duration: 0.54 })
-        .fromTo(text, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.18 }, 0.72)
-        .to({}, { duration: 0.1 });
-
-      const hero = track.querySelector("#home");
-      if (hero) reveal.to(hero, { opacity: 0, duration: 0.29 }, 0.19);
-
-      const about = document.getElementById("about");
-      if (about?.firstElementChild) {
-        gsap.fromTo(about.firstElementChild,
-          { y: 36, opacity: 0.25 },
-          { y: 0, opacity: 1, ease: "none",
-            scrollTrigger: {
-              trigger: about, start: "top 85%", end: "top 30%", scrub: true,
-            },
-          }
-        );
-      }
-
-      return () => { delete track.dataset.animated; };
-    });
-
-    return () => media.revert();
-  }, { scope: story });
-
+  const ref = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      if (ref.current) return setupFilm(ref.current);
+    },
+    { scope: ref },
+  );
   return (
-    <div ref={story} className={styles.story}>
-      {children}
-      <figure ref={frame} className={styles.frame}>
-        <Image src={experience.image} alt={experience.alt}
-          fill sizes="100vw" loading="eager" unoptimized className={styles.photo} />
-        <figcaption ref={caption} className={styles.caption}>
-          <div>
-            <p className={styles.category}>{experience.category}</p>
-            <p className={styles.title}>{experience.title}</p>
+    <div className={styles.story} ref={ref} data-film="">
+      <div className={styles.stage} data-stage="">
+        <video
+          className={styles.movie}
+          muted
+          playsInline
+          preload="none"
+          poster={film.poster}
+          disablePictureInPicture
+          aria-hidden="true"
+        />
+        <p className="sr-only">{film.description}</p>
+        <div className={styles.shade} />
+        <div className={styles.opening} data-opening="">
+          <div className={styles.cue} data-cue="">
+            <span>Scroll</span>
+            <i />
           </div>
-          {experience.credit && <small className={styles.credit}>{experience.credit}</small>}
-        </figcaption>
-      </figure>
+        </div>
+        <div className={styles.caption} data-caption="">
+          <div className={styles.meta}>
+            <span>
+              {film.label} <b> / </b> {film.project}
+            </span>
+            <span>
+              <span data-number="">01</span> &nbsp;/&nbsp;{" "}
+              {String(film.scenes.length).padStart(2, "0")}
+            </span>
+          </div>
+          <div className={styles.words} data-words="">
+            <h2 data-title="">{film.scenes[0].title}</h2>
+            <p data-copy="">{film.scenes[0].copy}</p>
+          </div>
+          <div className={styles.bottom}>
+            <div className={styles.rail} role="group" aria-label="Jump to a view">
+              {film.scenes.map((s, i) => (
+                <button
+                  type="button"
+                  key={s.title}
+                  data-stop={i}
+                  title={s.title}
+                  aria-label={s.title}
+                >
+                  <span />
+                </button>
+              ))}
+            </div>
+            <a data-skip-tour="" href="#about">
+              Skip film <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      {/* Keep #home outside the sticky frame so the logo returns to the start. */}
+      <div className={styles.name} data-name="">
+        {children}
+      </div>
     </div>
   );
 }
