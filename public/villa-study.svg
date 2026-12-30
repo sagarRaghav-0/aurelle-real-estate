@@ -1,0 +1,41 @@
+<svg viewBox="0 0 1600 266" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ink">
+      <stop stop-color="#dfb97c" stop-opacity=".4"/>
+      <stop offset=".36" stop-color="#d1af79" stop-opacity=".08"/>
+      <stop offset=".52" stop-color="#d1af79" stop-opacity=".06"/>
+      <stop offset=".84" stop-color="#e2c38f" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#d9b97f" stop-opacity=".27"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" x2=".7" y1="0" y2="1">
+      <stop stop-color="#f1c387" stop-opacity=".13"/><stop offset="1" stop-color="#cb9754" stop-opacity=".01"/>
+    </linearGradient>
+    <pattern id="screen" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M1 0V6" stroke="#dcb17e" stroke-opacity=".34" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="maskcolor">
+      <stop stop-color="white" stop-opacity=".83"/><stop offset=".43" stop-color="white" stop-opacity=".08"/>
+      <stop offset=".6" stop-color="white" stop-opacity=".24"/><stop offset=".89" stop-color="white"/>
+    </linearGradient>
+    <mask id="fade"><rect width="1600" height="266" fill="url(#maskcolor)"/></mask>
+  </defs>
+  <g fill="none" stroke-linejoin="round" stroke-width=".9" mask="url(#fade)" stroke="#ddbd87" stroke-opacity=".44">
+    <!-- A perspective study of the upper gallery. -->
+    <path d="M822 162 1362 30 1630 86M899 157v-13l463-114v26L899 157l100 9M1362 56l265 51M1362 56l-101 19-303 78"/>
+    <path d="M989 154 1326 83 1555 122V162L1326 148 989 182Z" fill="url(#glass)"/>
+    <path d="M1326 83v65m-5-64v64m-68-50v57m-59-45v51m-50-40v45m-43-36v41m-39-33v37m-30-30v33m-23-28v30M1403 96v57m6-56v56m72-43v48m49-41v44"/>
+    <path d="M1160 118 1236 102V157L1160 165Z" fill="url(#screen)"/>
+    <path d="M1326 83l-48-10-304 70m429-47 46-19M888 180l472-48 254 19M920 177v14m440-59v32m210-16v17M1122 156v17m143-31v21"/>
+    <path d="M748 202 1384 151 1658 169M807 197v11l577-34 246 10M1384 151v23M1384 174l-77 10-397 20"/>
+    <path d="M937 210 1307 184 1610 193V250L1307 256 937 236Z" fill="url(#glass)"/>
+    <path d="M1307 184v72m-5-72v72m-81-66v61m-6-61v61m-73-55v51m-62-47v43m-54-39v37m-40-34v31M1394 187v67m6-66v66m82-65v64m-6-64v64m74-62v60"/>
+    <path d="M1415 188 1462 189v64l-47 1ZM1011 205 1068 201v41l-57-3Z" fill="url(#screen)"/>
+    <path d="M750 228 1330 258 1615 251M793 234l471 31m-544-31 384 30M485 225h417m227 8h92v17"/>
+    <!-- Lower wing, reflecting pool and construction lines. -->
+    <path d="M-18 102 117 58 603 187M-10 125 117 85 552 191V173M117 58V85l56 8 355 96M-20 153l184-46 308 76v19L164 160-20 190Z" fill="url(#glass)"/>
+    <path d="M164 107v53m8-51v53m64-37v45m51-33v40m43-29v34m39-24v30m32-22v26m-318-65v47m-63-31v40M-20 191l147-42 475 61v9L127 170-10 206M127 149v21m-148 50 187-36 334 33v22l-334 25L-15 245"/>
+    <path d="M170 184v79m-6-79v80m-86-63v54m172-62v65m68-59v54m54-49v45m47-40v37m36-33v30M36 137l27-6v48L36 184Zm156 50 43 4v68l-43 3Z" fill="url(#screen)"/>
+    <path d="M107 269 662 228 1000 263M254 265 681 232m-135 32 199-25M0 255l119 12M1574 250l-167 14"/>
+    <path opacity=".45" stroke-width=".7" d="M117 24v231M76 48l569 150M1362 2v247m-235-203h342m-85 44v162M930 110v126m-438-67v97M165 66v216M1415 22 692 194m500-78h411M1351 30h23M100 58h32M0 226h1600M0 158h582m702 107 220-32"/>
+  </g>
+</svg>

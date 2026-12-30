@@ -1,0 +1,254 @@
+/* Daylight uses config/theme.ts on <html>. Night overrides the inherited
+   properties on <body> so the same Tailwind classes work in either mode. */
+html[data-theme="dark"] body {
+    --brand-background: #101110;
+    --brand-foreground: #f4eee2;
+    --brand-accent: #d8ba87;
+    --brand-secondary: #b8b1a4;
+    --brand-surface: #1d1e1c;
+    --nav-ink: #1b160e;
+}
+
+html[data-theme="dark"] ::selection {
+    background: var(--brand-accent);
+    color: var(--nav-ink);
+}
+
+/* The icon and accessible label always describe the available action. */
+.theme-toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-inline: 4px 8px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    color: var(--brand-foreground);
+    background-color: transparent;
+}
+
+@media (min-width: 64rem) {
+    .theme-toggle {
+        margin-inline: 2rem .85rem;
+    }
+}
+
+.theme-to-light,
+html[data-theme="dark"] .theme-to-dark {
+    display: none;
+}
+
+html[data-theme="dark"] .theme-to-light {
+    display: block;
+}
+
+html[data-theme="dark"] .theme-toggle {
+    color: var(--brand-accent);
+}
+
+.theme-toggle:hover {
+    background: color-mix(in srgb, var(--brand-accent) 13%, transparent);
+    border-color: var(--brand-accent);
+}
+
+.site-nav :focus-visible,
+#mobile-menu :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+html[data-theme="dark"] .site-nav {
+    background: rgb(26 26 24 / 82%);
+    border-color: color-mix(in srgb, var(--brand-accent) 24%, transparent);
+    box-shadow: 0 12px 44px #0003, inset 0 1px 0 #ffffff08;
+}
+
+html[data-theme="dark"] .nav-action {
+    background-color: var(--brand-accent);
+    background-image: linear-gradient(110deg, #fff4d638, transparent 85%);
+    color: var(--nav-ink);
+}
+
+html[data-theme="dark"] .nav-action:is(:hover, :focus-visible) {
+    background-color: var(--brand-foreground);
+}
+
+.site-nav .nav-action:focus-visible {
+    outline-color: var(--brand-foreground);
+}
+
+html[data-theme="dark"] #mobile-menu,
+html[data-theme="dark"] #mobile-menu::backdrop {
+    color: var(--brand-foreground);
+    background-color: var(--brand-background);
+}
+
+html[data-theme="dark"] #mobile-menu {
+    background-image: radial-gradient(ellipse at 90% 0%, #b9915522, transparent 62%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .theme-toggle {
+        transition: border-color .25s, background-color .25s;
+    }
+
+    .theme-toggle svg {
+        transition: transform .45s ease;
+    }
+
+    .theme-toggle:hover svg {
+        transform: rotate(24deg);
+    }
+
+    .theme-toggle>span {
+        animation: dial-in .38s ease-out;
+    }
+
+    @keyframes dial-in {
+        from {
+            transform: rotate(-40deg) scale(.75);
+            opacity: .3;
+        }
+    }
+}
+
+/* Temporary title screen only. Remove this section when the 3D tour replaces it. */
+#home:has(> h1.font-heading) {
+    padding-block: 6.75rem 3rem;
+    position: relative;
+    isolation: isolate;
+}
+
+html[data-theme="dark"] #home:has(> h1.font-heading) {
+    background-image:
+        radial-gradient(ellipse at 80% -16%, #c89c5c21 0, transparent 54%),
+        radial-gradient(ellipse at 14% 95%, #c89c5c10 0, transparent 38%),
+        linear-gradient(140deg, #ffffff02, transparent 42%, #0003);
+}
+
+html[data-theme="dark"] #home:has(> h1.font-heading)::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: min(28%, 22vw);
+    background: url("/villa-study.svg") center bottom / 100% 100% no-repeat;
+    pointer-events: none;
+    z-index: -1;
+}
+
+html[data-theme="dark"] #home>.font-body {
+    color: var(--brand-accent);
+}
+
+html[data-theme="dark"] #home>.italic {
+    color: #dfd4c4;
+}
+
+html[data-theme="dark"] #home>.w-px {
+    background: linear-gradient(transparent, var(--brand-accent));
+}
+
+html[data-theme="dark"] #home>.w-px:last-child {
+    transform: rotate(180deg);
+}
+
+@media (max-width: 640px) {
+    html[data-theme="dark"] #home:has(> h1.font-heading)::before {
+        height: 23%;
+        background-size: auto 100%;
+        background-position: 91% bottom;
+    }
+}
+
+@media (max-height: 680px) {
+    #home>.w-px {
+        height: 1.8rem;
+        margin-block: 1rem;
+    }
+
+    html[data-theme="dark"] #home:has(> h1.font-heading)::before {
+        height: 17%;
+    }
+}
+
+/* ========================================
+   CINEMATIC OPENING EXPERIENCE
+======================================== */
+
+@keyframes aurelleReveal {
+    from {
+        opacity: 0;
+        translate: 0 35px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes aurelleLine {
+    from {
+        opacity: 0;
+        scale: 1 0;
+    }
+
+    to {
+        opacity: 1;
+        scale: 1 1;
+    }
+}
+
+@keyframes navbarReveal {
+    from {
+        opacity: 0;
+        translate: 0 -30px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    /* Upper golden line */
+
+    #home>.w-px:first-child {
+        transform-origin: top;
+
+        animation: aurelleLine 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Location */
+
+    #home>.font-body {
+        animation: aurelleReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+    }
+
+    /* Main heading */
+
+    #home>h1 {
+        animation: aurelleReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+    }
+
+    /* Tagline */
+
+    #home>.italic {
+        animation: aurelleReveal 1s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both;
+    }
+
+    /* Bottom golden line */
+
+    #home>.w-px:last-child {
+        animation: aurelleLine 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1s both;
+    }
+
+    /* Floating navbar */
+
+    .site-nav {
+        animation: navbarReveal 1s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both;
+    }
+}

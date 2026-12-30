@@ -1,0 +1,69 @@
+/* The unenhanced layout also works with JavaScript disabled. */
+.story { background: var(--brand-background); }
+.frame {
+  position: relative;
+  height: 100svh;
+  min-height: 22rem;
+  margin: 0;
+  overflow: hidden;
+  color: #fffaf1;
+  background: #251d17;
+}
+.photo { object-fit: cover; object-position: center 55%; }
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 10rem max(6vw, 1.5rem) max(7svh, 2rem);
+  background: linear-gradient(0deg, rgb(12 9 6 / 90%), rgb(12 9 6 / 54%) 44%, transparent);
+}
+.category, .credit {
+  font-size: .68rem;
+  line-height: 1.5;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+}
+.category { display: flex; align-items: center; gap: 1rem; }
+.category::before {
+  content: "";
+  height: 1px;
+  width: 2.8rem;
+  background: var(--brand-accent);
+}
+.title {
+  font-family: var(--font-cormorant), serif;
+  font-size: clamp(2.5rem, 7.25vw, 8.25rem);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1;
+  margin-block-start: .9rem;
+  overflow-wrap: anywhere;
+}
+.credit { padding-bottom: .5rem; letter-spacing: .15em; }
+
+/* Two layers share a grid cell. The original #home stays in normal flow,
+   so the navbar logo can always bring the visitor back to the top. */
+.story[data-animated] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  min-height: 210svh;
+}
+.story[data-animated] > * { grid-area: 1 / 1; }
+.story[data-animated] .frame {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  /* A single side inset keeps the reveal centred at all widths. */
+  clip-path: inset(var(--upper, 91%) var(--edge, 50%) var(--lower, 9%));
+}
+
+@media (max-width: 700px) {
+  .caption { align-items: flex-start; flex-direction: column; gap: .85rem; }
+  .title { font-size: clamp(2.4rem, 10.5vw, 4.5rem); }
+  .category, .credit { font-size: .625rem; }
+  .credit { letter-spacing: .12em; padding: 0; }
+}
