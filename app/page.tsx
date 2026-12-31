@@ -1,5 +1,7 @@
-import About from "@/components/sections/About";
+import Projects from "@/components/sections/Projects";
+import Services from "@/components/sections/Services";
 import { siteConfig } from "@/config/site";
+import About from "@/components/sections/About";
 
 import VillaReveal from "@/components/experience/VillaReveal";
 import { experience } from "@/config/experience";
@@ -34,6 +36,8 @@ export default function Home() {
     <main>
       {experience.enabled ? <VillaReveal>{hero}</VillaReveal> : hero}
       <About />
+      <Services />
+      <Projects />
     </main>
   );
 }

@@ -1,0 +1,62 @@
+#home + figure > figcaption { opacity: calc(var(--caption-in, 1) * var(--caption-out, 1)); }
+/* Leave the original colour and keyboard focus intact without animation. */
+.reading-line { display: block; }
+[data-reveal]:focus-visible, [data-reveal] > :focus-visible {
+  opacity: 1 !important;
+  clip-path: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep fixed links readable through the entire colour reveal. */
+  @supports (background-clip: text) {
+    .site-nav a:not(.nav-action) {
+      --gold: color-mix(in srgb, var(--brand-accent) 58%, var(--brand-foreground));
+      background-image: linear-gradient(90deg, var(--gold) var(--ink-sweep, 0%), var(--brand-foreground) var(--ink-sweep, 0%));
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    html[data-theme="dark"] .site-nav a:not(.nav-action) { --gold: var(--brand-accent); }
+  }
+  .site-nav a.nav-action {
+    color: color-mix(in srgb, #ffdfa6 var(--ink-sweep, 0%), #ffffff);
+  }
+  html[data-theme="dark"] .site-nav a.nav-action {
+    color: color-mix(in srgb, #54360c var(--ink-sweep, 0%), var(--nav-ink));
+  }
+
+  /* Dialogs have their own open/close cycle, independent of document scroll. */
+  #about dialog, #mobile-menu, #mobile-menu[open] .mobile-link {
+    animation: none;
+  }
+  #about dialog, #mobile-menu {
+    transition: display .28s allow-discrete, overlay .28s allow-discrete, opacity .24s;
+  }
+  #about dialog:not([open]), #mobile-menu:not([open]) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  :is(#about dialog, #mobile-menu) :is(p,h3,h4,li > span,a) {
+    opacity: 0;
+    translate: 0 .6em;
+    clip-path: inset(-15% -15% 90% -15%);
+    transition: opacity .16s, translate .2s, clip-path .2s;
+  }
+  #about dialog li:nth-child(2) { --wait: .09s; }
+  #about dialog li:nth-child(3) { --wait: .15s; }
+  :is(#about dialog, #mobile-menu)[open] :is(p,h3,h4,li > span,a) {
+    opacity: 1;
+    translate: 0 0;
+    clip-path: inset(-25% -15% -25% -15%);
+    transition: opacity .28s, translate .42s, clip-path .42s;
+    transition-delay: var(--wait, .035s);
+  }
+  @starting-style {
+    :is(#about dialog, #mobile-menu)[open] :is(p,h3,h4,li > span,a) {
+      opacity: 0;
+      translate: 0 .6em;
+      clip-path: inset(-15% -15% 90% -15%);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .site-nav a:not(.nav-action) { -webkit-text-fill-color: currentColor; }
+}
