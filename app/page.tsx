@@ -1,8 +1,9 @@
+import Team from "@/components/sections/Team";
 import Projects from "@/components/sections/Projects";
 import Services from "@/components/sections/Services";
 import { siteConfig } from "@/config/site";
 import About from "@/components/sections/About";
-
+import Contact from "@/components/sections/Contact";
 import VillaReveal from "@/components/experience/VillaReveal";
 import { experience } from "@/config/experience";
 
@@ -38,6 +39,9 @@ export default function Home() {
       <About />
       <Services />
       <Projects />
+      {siteConfig.features.showTeam && <Team />}
+      <Contact />
     </main>
   );
 }
+

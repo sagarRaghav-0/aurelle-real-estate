@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Entrance from "./Entrance";
 import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Copy, Check, Expand, X } from "lucide-react";
@@ -70,6 +71,7 @@ export default function ProjectStory({item, next}: Props) {
   }
   return (
     <main ref={page} className={styles.story}>
+      <Entrance slug={item.slug} title={item.title} image={item.image}>
       <header className={styles.hero}>
         <Image src={item.image} alt={item.alt} fill unoptimized loading="eager"/>
         <div className={styles.lead}>
@@ -86,6 +88,7 @@ export default function ProjectStory({item, next}: Props) {
         <button onClick={()=>expand(false)} aria-label="Enlarge main image"><Expand size={19}/></button>
         <small>{item.credit}</small>
       </header>
+      </Entrance>
       <section id="overview" className={styles.overview}>
         <dl className={styles.facts}>
           {facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
@@ -148,3 +151,4 @@ export default function ProjectStory({item, next}: Props) {
     </main>
   );
 }
+
