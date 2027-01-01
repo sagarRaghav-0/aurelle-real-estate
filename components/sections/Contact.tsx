@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { ArrowUp, ArrowUpRight, ChevronDown, Copy, Phone } from "lucide-react";
 import { setupReading } from "@/components/animations/scrollText";
@@ -16,6 +16,16 @@ const phone = /\d/.test(contact.phone) ? contact.phone.replace(/[^+\d]/g, "") : 
 const email = contact.email.trim();
 const networks = Object.entries(social).filter(([, url]) => /^https?:\/\//i.test(url));
 
+function Copyright() {
+  const [year, setYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    startTransition(() => setYear(new Date().getFullYear()));
+  }, []);
+
+  return <span>© {year === null ? "" : year + " "}{name}</span>;
+}
+
 export default function Contact() {
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -24,8 +34,6 @@ export default function Contact() {
   const [notice, setNotice] = useState("");
   const project = projects.find(item => item.slug === slug);
   const picture = projects.find(item => item.slug === "neem-arcade") ?? projects[0];
-  // Use the calibrated view only for the original arcade asset.
-  const arcade = picture?.slug === "neem-arcade" && picture.detail === "/projects/arcade-detail.webp";
   const topic = project?.title ?? "General enquiry";
   const message = drafts[slug] ?? ("Hello " + name + ",\n" +
     (project?.enquiry ?? "I’d like to discuss a new project. When would be a good time to speak?"));
@@ -55,21 +63,21 @@ export default function Contact() {
   }
 
   return (
-    <div className="ac-end" id="contact" ref={root} data-scene={arcade ? "neem-arcade" : undefined}>
+    <div className="ac-end" id="contact" ref={root}>
       <div className="ac-path">
         {picture && <>
           <div className="ac-stage">
             <div className="ac-frame">
-              <picture>
-                {arcade && <source media="(min-aspect-ratio: 6/5)" srcSet="/contact/neem-wide.webp" />}
-                <Image src={picture.detail || picture.image} alt={picture.detailAlt || picture.alt}
-                  fill unoptimized />
-              </picture>
+              <Image src="/contact/neem-wide.webp" alt="A sunlit colonnade opens onto a tree-lined garden."
+                fill unoptimized />
               <canvas aria-hidden="true" />
-              <span className="ac-caption">{picture.title}</span>
+              <div className="ac-geometry" aria-hidden="true" />
             </div>
-            <div className="ac-rim" aria-hidden="true" />
-            <span className="ac-cue" aria-hidden="true">Scroll to enter <ArrowUp size={16}/></span>
+            <div className="ac-cue" aria-hidden="true">
+              <span>{picture.title}</span>
+              <span>Scroll to walk <ArrowUp size={16}/></span>
+            </div>
+            <div className="ac-travel" aria-hidden="true" />
             <a className="ac-skip" href="#ac-enquiry">Skip to enquiry <ArrowUpRight size={15}/></a>
           </div>
           <div className="ac-distance" aria-hidden="true" />
@@ -126,7 +134,7 @@ export default function Contact() {
               <a className="ac-top" href="#home">Back to top <ArrowUp size={17}/></a>
             </div>
             <div className="ac-meta">
-              <span>© {new Date().getFullYear()} {name}</span>
+              <Copyright />
               {networks.map(([label, url]) => <a key={label} href={url}
                 target="_blank" rel="noopener noreferrer">{label === "linkedin" ? "LinkedIn" :
                   label === "youtube" ? "YouTube" : label[0].toUpperCase() + label.slice(1)}</a>)}

@@ -25,8 +25,10 @@ export default function VillaReveal({ children }: { children: ReactNode }) {
     <div ref={story} className={styles.story}>
       {children}
       <figure ref={frame} className={styles.frame}>
-        <Image src={experience.image} alt={experience.alt}
-          fill sizes="100vw" loading="eager" unoptimized className={styles.photo} />
+        <div style={{ position: "absolute", inset: 0 }}>
+          <Image src={experience.image} alt={experience.alt}
+            fill sizes="100vw" loading="eager" unoptimized className={styles.photo} />
+        </div>
         <figcaption ref={caption} className={styles.caption}>
           <div>
             <p className={styles.category}>{experience.category}</p>
@@ -38,3 +40,4 @@ export default function VillaReveal({ children }: { children: ReactNode }) {
     </div>
   );
 }
+

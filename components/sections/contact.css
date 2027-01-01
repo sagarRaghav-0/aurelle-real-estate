@@ -25,51 +25,59 @@ html[data-theme=dark] .ac-end {--ac-gold:var(--brand-accent);}
 .ac-invite {font-size:clamp(1.05rem,1.4vw,1.28rem);line-height:1.6;max-width:21em;color:var(--ac-soft);}
 .ac-compose {width:100%;max-width:30rem;min-width:0;justify-self:end;}
 .ac-foot {padding-bottom:1.65rem;}
-@media(prefers-reduced-motion:no-preference) and (min-height:480px) {
+@media(prefers-reduced-motion:no-preference) {
   .ac-end:not([data-no-image]) .ac-stage {
-    display:block;position:sticky;top:0;height:100svh;height:100dvh;overflow:hidden;
-    --ac-y:19.3svh;--ac-bottom:14.7svh;--ac-curve:26.4svh;
-    --ac-x:calc(50% - 26.4svh);--ac-veil:0;--ac-cue:1;--ac-rim:1;
+    display:block;position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;
+    --ac-veil:0;--ac-cue:1;--ac-progress:0;
+    background:var(--brand-background);
   }
-  .ac-end:not([data-no-image]) .ac-distance {display:block;height:200svh;pointer-events:none;}
+  /* Walk length. 440svh gives the camera 4.4 screen heights of travel. */
+  .ac-end:not([data-no-image]) .ac-distance {display:block;height:440svh;pointer-events:none;}
   .ac-stage::after {
     content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--ac-veil);
     background:linear-gradient(180deg,transparent 64%,var(--brand-background)),
-      color-mix(in srgb,var(--brand-background) 90%,transparent);
+      color-mix(in srgb,var(--brand-background) 91%,transparent);
   }
   html[data-theme=dark] .ac-stage::after {
     background:linear-gradient(180deg,transparent 64%,var(--brand-background)),
-      color-mix(in srgb,var(--brand-background) 84%,transparent);
+      color-mix(in srgb,var(--brand-background) 85%,transparent);
   }
-  .ac-frame,.ac-frame canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
-  .ac-frame {clip-path:inset(var(--ac-y) var(--ac-x) var(--ac-bottom) round var(--ac-curve) var(--ac-curve) 0 0);}
-  .ac-frame picture {position:absolute;inset:0;}
-  .ac-frame img {max-width:none;max-height:none;top:50% !important;left:50% !important;transform:translate(-50%,-50%);object-fit:cover;}
-  .ac-stage[data-camera] img,.ac-stage:not([data-camera]) canvas {opacity:0;}
-  .ac-rim {
-    position:absolute;inset:calc(var(--ac-y) - .72rem) calc(var(--ac-x) - .72rem) calc(var(--ac-bottom) - .72rem);
-    border:1px solid color-mix(in srgb,var(--ac-gold) 65%,transparent);opacity:var(--ac-rim);
-    border-radius:calc(var(--ac-curve) + .72rem) calc(var(--ac-curve) + .72rem) 0 0;pointer-events:none;
-  }
-  .ac-caption {
-    position:absolute;inset:auto var(--ac-x) var(--ac-bottom);text-align:center;color:white;
-    background:linear-gradient(transparent,#100802aa);opacity:var(--ac-cue);
-    font-size:.72rem;text-transform:uppercase;letter-spacing:.25em;padding:4.5rem 1rem 1.6rem;
-  }
-  .ac-cue,.ac-skip {position:absolute;display:flex;align-items:center;gap:.56rem;}
+  .ac-frame,.ac-frame canvas,.ac-geometry {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .ac-frame {overflow:hidden;}
+  .ac-frame img {object-fit:cover;}
+  .ac-stage[data-camera] .ac-frame img,.ac-stage:not([data-camera="webgl"]) .ac-frame > canvas,
+  .ac-stage:not([data-camera="software"]) .ac-geometry {visibility:hidden;}
   .ac-cue {
-    bottom:calc(var(--ac-bottom) - 4rem);left:50%;transform:translateX(-50%);
-    font-size:.68rem;text-transform:uppercase;letter-spacing:.2em;opacity:var(--ac-cue);
-    color:var(--ac-gold);white-space:nowrap;
+    position:absolute;inset:auto 0 0;padding:10rem 5% 5svh;
+    opacity:var(--ac-cue);display:flex;align-items:center;color:#fffaf0;pointer-events:none;
+    font-size:.71rem;letter-spacing:.23em;text-transform:uppercase;
+    background:linear-gradient(transparent,rgba(19,13,7,.68));
+  }
+  .ac-cue span:last-child {
+    display:flex;gap:.85rem;align-items:center;
+    position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;
   }
   .ac-cue svg {transform:rotate(180deg);}
-  .ac-skip {
-    right:4.5%;bottom:4svh;font-size:.85rem;padding:.7rem 1rem;
-    border:1px solid var(--ac-rule);border-radius:3rem;
-    background:color-mix(in srgb,var(--brand-background) 86%,transparent);
+  .ac-travel {
+    position:absolute;bottom:0;width:100%;height:2px;transform-origin:left;
+    transform:scaleX(var(--ac-progress));background:#f4dca7;
   }
-  .ac-skip:hover {color:var(--ac-gold);}
+  .ac-skip {
+    display:flex;align-items:center;gap:.6rem;position:absolute;
+    right:4.5%;bottom:calc(5svh - .85rem);font-size:.86rem;padding:.7rem 1rem;
+    border:1px solid #fff6;border-radius:3rem;background:#17120cdc;color:#fffaf0;
+  }
+  .ac-skip:hover {background:#17120c;}
   .ac-skip[hidden] {display:none;}
+}
+@media(max-width:760px) {
+  .ac-cue span:first-child {display:none;}
+  .ac-cue span:last-child {position:static;transform:none;font-size:.61rem;letter-spacing:.14em;}
+  .ac-skip {font-size:.78rem;padding:.75rem .8rem;}
+}
+@media(max-height:475px) {
+  .ac-cue {padding-bottom:2rem;}
+  .ac-skip {bottom:1.1rem;}
 }
 .ac-kicker,.ac-label {color:var(--ac-gold);font-size:.72rem;text-transform:uppercase;letter-spacing:.19em;}
 .ac-kicker,.ac-actions,.ac-actions > *,.ac-bar,.ac-bar nav,.ac-top,.ac-meta {display:flex;align-items:center;}
@@ -107,8 +115,6 @@ html[data-theme=dark] .ac-end {--ac-gold:var(--brand-accent);}
   .ac-end :is(a,button) {transition:background-color .25s,color .25s;}
 }
 @media(max-width:760px) {
-  .ac-stage .ac-cue {bottom:calc(var(--ac-bottom) - 3rem);font-size:.61rem;}
-  .ac-stage .ac-skip {bottom:1svh;right:50%;transform:translateX(50%);border:none;font-size:.8rem;white-space:nowrap;}
   .ac-layout {grid-template-columns:1fr;gap:2rem;padding:7.5rem 0 3rem;max-width:31rem;}
   .ac-compose {justify-self:start;}
   .ac-invite {font-size:1rem;}
@@ -130,10 +136,7 @@ html[data-theme=dark] .ac-end {--ac-gold:var(--brand-accent);}
   .ac-actions {margin-top:1rem;}
   .ac-bar {padding-block:1rem .7rem;}
 }
-@media(max-width:760px) and (max-height:680px) {
-  .ac-stage .ac-cue {display:none;}
-  .ac-stage .ac-skip {bottom:2svh;}
-}
+
 
 @media(min-width:761px) and (max-height:665px) {
   .ac-layout {padding-block:6.75rem 1.5rem;}
