@@ -2,18 +2,15 @@
 
 import { useRef, useState } from "react";
 import OrbitView from "@/components/orbit/OrbitView";
-import { useGSAP } from "@gsap/react";
 import { ArrowUpRight } from "lucide-react";
 import { services } from "@/config/services";
-import { setupReading } from "@/components/animations/scrollText";
+import { useReading } from "@/components/animations/motion";
 import styles from "./Services.module.css";
 
 export default function Services() {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
-  useGSAP(() => {
-    if (root.current) return setupReading(root.current);
-  }, { scope: root });
+  useReading(root);
 
   if (!services.length) return null;
   return (

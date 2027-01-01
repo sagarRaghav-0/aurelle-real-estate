@@ -40,7 +40,8 @@ export function buildArch(canvas: HTMLCanvasElement, texture: HTMLImageElement, 
     ? arcade ? [.488,.273,.234,.383,.876] : suite ? [.497,.249,.26,.398,.847] : [.495,.273,.247,.389,.865]
     : arcade ? [.49,.305,.147,.45,.859] : suite ? [.498,.292,.149,.402,.863] : [.495,.295,.167,.389,.844];
   const points:number[]=[], triangles:number[]=[];
-  const nx=tall?100:176, ny=tall?176:100;
+  const compact = matchMedia("(pointer:coarse), (max-width: 900px)").matches;
+  const nx=compact ? 54 : tall ? 100 : 176, ny=compact ? 84 : tall ? 176 : 100;
   for (let j=0;j<=ny;j++) for (let i=0;i<=nx;i++) {
     const u=i/nx,v=j/ny;
     const radial = Math.hypot((u-cx)/r,Math.min(0,v-spring)/(spring-top));
@@ -70,7 +71,7 @@ export function buildArch(canvas: HTMLCanvasElement, texture: HTMLImageElement, 
   const advance=gl.getUniformLocation(program,"advance");
   return {
     draw(z:number, width:number, height:number, x:number) {
-      const ratio=Math.min(2,devicePixelRatio,2400/Math.max(1,width,height));
+      const ratio=Math.min(compact ? 1.5 : 2,devicePixelRatio,(compact ? 1440 : 2400)/Math.max(1,width,height));
       const w=Math.round(width*ratio), h=Math.round(height*ratio);
       if (canvas.width!==w || canvas.height!==h) {
         canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);

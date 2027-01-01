@@ -81,3 +81,14 @@
   .choices svg { width: 1.1rem; }
   .choices > div:last-child { margin-top: 1rem; }
 }
+
+@media (max-width:800px) {
+  .heading {text-align:center}
+  .heading p {justify-content:center}
+  .heading p::after {content:"";height:1px;width:2.75rem;background:currentColor}
+}
+@media (max-width:800px) and (max-height:690px) {
+  .section {padding-block:6.6rem 2.75rem}
+  .heading h2 {font-size:clamp(2.45rem,8vw,3.25rem);margin-block:.55rem .15rem}
+  .choices button {padding-block:.65rem;font-size:clamp(1.42rem,5.6vw,1.68rem)}
+}

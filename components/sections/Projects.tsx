@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import ProjectPicture from "@/components/ui/ProjectPicture";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, MoveHorizontal } from "lucide-react";
-import { useGSAP } from "@gsap/react";
-import { setupReading } from "@/components/animations/scrollText";
+import { useReading } from "@/components/animations/motion";
 import { projects, slideDelay } from "@/config/projects";
 import styles from "./Projects.module.css";
 
@@ -29,9 +29,7 @@ export default function Projects() {
   const project = projects[index];
   const playing = count > 1 && visible && !paused && !held && !reading && !keyboard;
 
-  useGSAP(() => {
-    if (section.current) return setupReading(section.current);
-  }, { scope: section });
+  useReading(section);
 
   useEffect(() => {
     if (!stage.current) return;
@@ -154,11 +152,11 @@ export default function Projects() {
             {(count > 1 ? [-1,0,1] : [0]).map(offset => {
               const item = projects[wrap(index + offset)];
               return <div key={offset} style={{transform:`translateX(${offset*100}%)`}} aria-hidden={offset!==0}>
-                {nearby && <Image src={item.image} alt={item.alt} unoptimized loading="eager" fill draggable={false}/>}
+                {nearby && <ProjectPicture src={item.image} alt={item.alt} eager/>}
               </div>;
             })}
           </div>
-          <noscript><Image src={project.image} alt={project.alt} unoptimized fill /></noscript>
+          <noscript><div style={{position:"absolute",inset:0}}><Image src={project.image} alt={project.alt} unoptimized fill /></div></noscript>
           <small data-reveal="" className={styles.credit}>{project.credit}</small>
           {count > 1 && <button type="button" data-play="" className={styles.play}
             aria-label={paused ? "Play slideshow" : "Pause slideshow"}
@@ -180,7 +178,7 @@ export default function Projects() {
           {count > 1 && <div className={styles.strip} role="group" aria-label="Choose a project">
             {projects.map((item,i) => <button key={item.slug} type="button" aria-label={item.title}
               aria-pressed={index===i} onClick={() => go(i, i===wrap(index-1) ? -1 : 1)}>
-              {nearby && <Image src={item.image} alt="" fill unoptimized draggable={false}/>}
+              {nearby && <ProjectPicture src={item.image} alt=""/>}
             </button>)}
           </div>}
           {playing && !reduced && <div key={index} className={styles.progress} style={{animationDuration:slideDelay+"ms"}}/>}

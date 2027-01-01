@@ -67,3 +67,30 @@
   .category, .credit { font-size: .625rem; }
   .credit { letter-spacing: .12em; padding: 0; }
 }
+
+
+/* Native view timelines on phones, with a naturally scrolling photo as fallback. */
+@supports (animation-timeline: view()) and (animation-range: contain) {
+  @media (prefers-reduced-motion:no-preference) and (min-height:560px) {
+    .story[data-mobile-reveal] {
+      display:grid;grid-template-columns:minmax(0,1fr);align-items:start;
+      min-height:194svh;view-timeline-name:--villa;
+    }
+    .story[data-mobile-reveal] > * {grid-area:1 / 1}
+    .story[data-mobile-reveal] .frame {
+      position:sticky;top:0;z-index:1;
+      animation:uncover linear both;
+      animation-timeline:--villa;animation-range:contain 0% contain 85%;
+    }
+    .story[data-mobile-reveal] .caption {
+      animation:caption-in linear both;
+      animation-timeline:--villa;animation-range:contain 62% contain 91%;
+    }
+    @keyframes uncover {
+      0% {clip-path:inset(95% 45% 5%)}
+      38% {clip-path:inset(59% 14% 4%)}
+      100% {clip-path:inset(0)}
+    }
+    @keyframes caption-in {from{opacity:0;transform:translateY(1rem)} to{opacity:1;transform:none}}
+  }
+}

@@ -1,8 +1,6 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
-import { setupReading } from "@/components/animations/scrollText";
-import "@/components/animations/textMotion.css";
+import { useReading } from "@/components/animations/motion";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -20,7 +18,7 @@ function DesignStudy() {
   return (
     <figure className={styles.study}>
       <div className={styles.frame}>
-        <Image src={experience.image} alt={experience.alt} fill unoptimized sizes="(max-width: 900px) 100vw, 50vw" />
+        <Image src={experience.image} alt={experience.alt} fill sizes="(max-width: 660px) 90vw, 620px" />
         {matched && (
           <>
             <div
@@ -79,9 +77,7 @@ function contactLink() {
 
 export default function About() {
   const section = useRef<HTMLElement>(null);
-  useGSAP(() => {
-    if (section.current) return setupReading(section.current);
-  }, { scope: section });
+  useReading(section);
 
   const dialog = useRef<HTMLDialogElement>(null);
   const contact = contactLink();

@@ -34,7 +34,7 @@ export function mountOrbit(host: HTMLElement, drawing: string) {
     if(!frame)frame=requestAnimationFrame(render);
   }
   function size(){
-    const ratio=Math.min(window.devicePixelRatio||1,2.5);
+    const ratio=Math.min(window.devicePixelRatio||1, matchMedia("(pointer:coarse)").matches ? 1.65 : 2.25);
     const w=Math.round(canvas!.clientWidth*ratio);
     const h=Math.round(canvas!.clientHeight*ratio);
     if(!w||!h)return;
@@ -121,3 +121,4 @@ export function mountOrbit(host: HTMLElement, drawing: string) {
     delete host.dataset.bearing;
   };
 }
+

@@ -24,12 +24,14 @@ export function bindEntrance(root: HTMLElement) {
   const ease=(t:number)=>t*t*(3-2*t);
   const distance=()=>root.offsetHeight-stage.offsetHeight;
   let mesh:ReturnType<typeof buildArch>;
-  let raf=0, generation=0, lastZ=-1;
+  let raf=0, generation=0, lastZ=-1, lastP=-1;
   let failed=false;
   function draw() {
     raf=0;
     const length=distance();
     const p=length>0?clamp(-root.getBoundingClientRect().top/length):1;
+    if (p === lastP) return;
+    lastP = p;
     // One uninterrupted camera move. All movement is complete before copy enters.
     const t=range(p,0,.61);
     const u=t*(1.32-.32*t);
@@ -59,11 +61,11 @@ export function bindEntrance(root: HTMLElement) {
     hero.inert=p<.86;
   }
   function schedule(){
-    if(!raf) raf=requestAnimationFrame(draw);
+    if(!raf && motion.matches && !failed) raf=requestAnimationFrame(draw);
   }
   function load() {
     const id=++generation;
-    mesh?.dispose();mesh=undefined;lastZ=-1;
+    mesh?.dispose();mesh=undefined;lastZ=-1;lastP=-1;
     frame.removeAttribute("data-rendered");frame.style.transform="";
     root.toggleAttribute("data-active",motion.matches && !failed);
     if(!motion.matches || failed){ draw();return; }
@@ -77,7 +79,7 @@ export function bindEntrance(root: HTMLElement) {
       try {mesh=buildArch(canvas,asset,tall,root.dataset.arch!);} catch {mesh=undefined;}
       root.setAttribute("data-ready","");
       if(mesh) {frame.setAttribute("data-rendered","");frame.style.transform="";}
-      lastZ=-1;draw();
+      lastZ=-1;lastP=-1;draw();
     };
     root.removeAttribute("data-ready");
     asset.src=source;
@@ -85,7 +87,7 @@ export function bindEntrance(root: HTMLElement) {
   }
   function contextLost(e:Event){
     e.preventDefault();
-    frame.removeAttribute("data-rendered");mesh=undefined;lastZ=-1;schedule();
+    frame.removeAttribute("data-rendered");mesh=undefined;lastZ=-1;lastP=-1;schedule();
   }
   function jump(){
     window.scrollTo({ top:window.scrollY+root.getBoundingClientRect().top+distance(), behavior:"instant" });
@@ -99,7 +101,7 @@ export function bindEntrance(root: HTMLElement) {
   canvas.addEventListener("webglcontextrestored",load);
   window.addEventListener("scroll",schedule,{passive:true});
   window.addEventListener("pageshow",schedule);
-  const resize=new ResizeObserver(()=>{lastZ=-1;schedule();});
+  const resize=new ResizeObserver(()=>{lastZ=-1;lastP=-1;schedule();});
   resize.observe(stage);
   load();
   return ()=>{
@@ -126,7 +128,7 @@ export default function Entrance({slug,children}: Props) {
   if(!arch)return <>{children}</>;
   return (
     <div className="ae-entry" ref={root} data-active="" data-arch={arch}
-      data-wide={`/arches/${arch}-tall.webp`} data-tall={`/arches/${arch}-tall.webp`}>
+      data-wide={`/arches/${arch}.webp`} data-tall={`/arches/${arch}-tall.webp`}>
       <div className="ae-stage">
         {children}
         <div className="ae-arch" aria-hidden="true">

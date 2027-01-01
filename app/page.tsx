@@ -6,6 +6,7 @@ import About from "@/components/sections/About";
 import Contact from "@/components/sections/Contact";
 import VillaReveal from "@/components/experience/VillaReveal";
 import { experience } from "@/config/experience";
+import { ArrowDownRight } from "lucide-react";
 
 import { seo, structuredData } from "@/config/seo";
 
@@ -33,7 +34,9 @@ export default function Home() {
       <p className="font-heading italic text-2xl md:text-4xl mt-6">
         {siteConfig.tagline}
       </p>
-      <div className="h-16 w-px bg-accent mt-10" />
+      <div className="au-explore">
+        <a href="#projects">Explore projects <ArrowDownRight size={16} aria-hidden="true" /></a>
+      </div>
     </section>
   );
 

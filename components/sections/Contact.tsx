@@ -1,10 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import { startTransition, useEffect, useRef, useState } from "react";
-import { useGSAP } from "@gsap/react";
+import ProjectPicture from "@/components/ui/ProjectPicture";
+import { startTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowUpRight, ChevronDown } from "lucide-react";
-import { setupReading } from "@/components/animations/scrollText";
 import { siteConfig, navLinks } from "@/config/site";
 import { projects } from "@/config/projects";
 import { bindCorridor, keepEnquiryClear } from "./corridor";
@@ -33,22 +31,20 @@ export default function Contact() {
   const topic = project?.title ?? "General enquiry";
   const message = drafts[slug] ?? ("Hello " + name + ",\n" +
     (project?.enquiry ?? "I’d like to discuss a new project. When would be a good time to speak?"));
-  useGSAP(() => {
+  useLayoutEffect(() => {
     if (!root.current) return;
     const stop = bindCorridor(root.current);
     const restore = keepEnquiryClear(root.current);
-    const stopReading = setupReading(root.current);
-    return () => { stop?.(); restore?.(); stopReading(); };
-  }, { scope: root });
+    return () => { stop?.(); restore?.(); };
+  }, []);
 
   return (
-    <div className="ac-end" id="contact" ref={root}>
+    <div className="ac-end" id="lobby" ref={root}>
       <div className="ac-path">
         {picture && <>
           <div className="ac-stage">
             <div className="ac-frame">
-              <Image src="/contact/neem-wide.webp" alt="A sunlit colonnade opens onto a tree-lined garden."
-                fill unoptimized />
+              <ProjectPicture src="/contact/neem-wide.webp" alt="A sunlit colonnade opens onto a tree-lined garden."/>
               <canvas aria-hidden="true" />
               <div className="ac-geometry" aria-hidden="true" />
             </div>
@@ -61,12 +57,12 @@ export default function Contact() {
           </div>
           <div className="ac-distance" aria-hidden="true" />
         </>}
-        <div className="ac-finish">
+        <div className="ac-finish" id="contact" tabIndex={-1}>
           <section id="ac-enquiry" tabIndex={-1} className="ac-layout" aria-labelledby="ac-title">
             <div className="ac-intro">
-              <p className="ac-kicker" data-reveal="">Contact</p>
-              <h2 id="ac-title" data-reveal="group"><span>Let’s</span>{" "}<em>talk.</em></h2>
-              <p className="ac-invite" data-reveal="">Tell us about your plans or ask the team about a project that caught your eye.</p>
+              <p className="ac-kicker">Contact</p>
+              <h2 id="ac-title"><span>Let’s</span>{" "}<em>talk.</em></h2>
+              <p className="ac-invite">Tell us about your plans or ask the team about a project that caught your eye.</p>
             </div>
             <div className="ac-compose">
               <label className="ac-label" htmlFor="ac-topic">I’m interested in</label>

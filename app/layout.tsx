@@ -11,6 +11,7 @@ import { theme } from "@/config/theme";
 import "lenis/dist/lenis.css";
 import "./appearance.css";
 import "./globals.css";
+import "@/components/animations/textMotion.css";
 import "./finishing.css";
 import Arrival from "@/components/ui/Arrival";
 import Pointer from "@/components/ui/Pointer";

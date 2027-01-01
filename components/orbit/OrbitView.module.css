@@ -4,7 +4,7 @@
   align-self: center;
   width: 100%;
 }
-.stage { position: relative; aspect-ratio: 6 / 5; }
+.stage { position: relative; width:100%; margin-inline:auto; aspect-ratio: 6 / 5; }
 .stage img { object-fit: contain; }
 :global(html[data-theme="dark"]) .stage img {
   filter: invert(1) sepia(.6) saturate(1.35) brightness(1.08);
@@ -22,7 +22,7 @@
 }
 .viewer[data-dragging] canvas { cursor: grabbing; }
 .viewer:not([data-ready]) :is(canvas,.controls) { visibility: hidden; }
-.controls { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .45rem; }
+.controls { position:relative; width:min(100%,23rem); margin-inline:auto; display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .45rem; }
 .hint {
   display: inline-flex;
   align-items: center;
@@ -47,8 +47,16 @@
 .controls button:hover::before { border-color: currentColor; }
 .viewer :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media(max-width:800px){
-  .stage { max-height: 30svh; }
-  .viewer { margin-block: .5rem 1rem; }
-  .controls { gap:.2rem; margin-top:0; }
+  .stage {width:min(100%,42svh,26rem)}
+  .viewer {margin-block:.65rem 1rem}
+  .controls {gap:.2rem; margin-top:0}
 }
-@media(max-width:420px){ .controls { padding-right: 2.4rem; } }
+@media(max-width:420px){
+  .controls {gap:0}
+  .hint {gap:.5rem}
+  .controls button:last-child {position:static}
+}
+@media(max-width:800px) and (max-height:690px){
+  .stage {width:min(100%,max(11rem,33svh))}
+  .viewer {margin-block:.3rem .6rem}
+}

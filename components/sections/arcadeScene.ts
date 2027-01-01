@@ -1,5 +1,14 @@
 // Coordinates are metres. The lens faces +Z. Only the camera moves.
-export const route = { end: 20.6, bays: 8, pitch: 2.65, first: .71 };
+// Stop inside the final bay so its pillars frame the garden, even in portrait.
+export const route = { end: 16.35, bays: 8, pitch: 2.65, first: .71 };
+function depth(t: number, aspect: number) {
+  const lastColumn = route.first + (route.bays - 1) * route.pitch;
+  const end = Math.min(route.end, lastColumn - 3.26 / Math.max(.36, aspect));
+  return .095 + (end - .095) * t;
+}
+export const compactSurfaces = [
+  "/compact/stone.webp", "/compact/paving.webp", "/compact/garden.webp", "/compact/glass.webp",
+];
 export const surfaces = [
   "/contact/neem-wide.webp",
   "/contact/limestone.webp",
@@ -171,8 +180,8 @@ export type ArcadeCamera = {
   dispose:()=>void;
 };
 
-export function buildArcade(canvas:HTMLCanvasElement, images:HTMLImageElement[]):ArcadeCamera | undefined {
-  const gl=canvas.getContext("webgl2",{alpha:false,antialias:true,depth:true});
+export function buildArcade(canvas:HTMLCanvasElement, images:HTMLImageElement[], compact:boolean):ArcadeCamera | undefined {
+  const gl=canvas.getContext("webgl2",{alpha:false,antialias:!compact,depth:true, powerPreference:compact?"low-power":"default"});
   if(!gl || gl.isContextLost()) return;
   const program=gl.createProgram();
   if(!program) return;
@@ -204,7 +213,7 @@ export function buildArcade(canvas:HTMLCanvasElement, images:HTMLImageElement[])
   }
   const eye=gl.getUniformLocation(program,"eye");
   const lens=gl.getUniformLocation(program,"lens");
-  const anisotropic=gl.getExtension("EXT_texture_filter_anisotropic");
+  const anisotropic=!compact && gl.getExtension("EXT_texture_filter_anisotropic");
   try {
     for(const [i,image] of images.entries()) {
       const tex=gl.createTexture();
@@ -228,103 +237,87 @@ export function buildArcade(canvas:HTMLCanvasElement, images:HTMLImageElement[])
   return {
     dispose,
     draw(w,h,t) {
-      const dpi=Math.min(devicePixelRatio,2.5,Math.sqrt(3600000/(w*h)),2800/Math.max(w,h));
+      // High-DPI touch screens can otherwise shade several million samples
+      // for every scroll event. Keep the CSS size and camera projection intact.
+      const dpi=compact
+        ? Math.min(devicePixelRatio,1.45,Math.sqrt(760000/(w*h)))
+        : Math.min(devicePixelRatio,2,Math.sqrt(3000000/(w*h)),2600/Math.max(w,h));
       const width=Math.round(w*dpi),height=Math.round(h*dpi);
       if(canvas.width!==width || canvas.height!==height) {
         canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);
       }
       const focal=Math.max(w*.56,h*.76);
       gl.uniform2f(lens,2*focal/w,2*focal/h);
-      gl.uniform3f(eye,.065*Math.sin(t*6.283),1.69+.018*Math.sin(t*9.425),.095+(route.end-.095)*t);
+      gl.uniform3f(eye,.065*Math.sin(t*6.283),1.69+.018*Math.sin(t*9.425),depth(t,w/h));
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES,0,mesh.length/7);
     }
   };
 }
 
-// For devices with WebGL disabled, project the same bays with the Canvas 2D
-// painter's algorithm. Scanlines on the ground follow the moving camera.
-export function softwareArcade(host: HTMLElement, images: HTMLImageElement[]):ArcadeCamera {
-  const canvas=document.createElement("canvas");
-  const ctx=canvas.getContext("2d",{alpha:false})!;
-  const [stone,paving,garden,room]=images;
-  const repeat=(v:number)=>1-Math.abs((v%2)-1);
-  host.replaceChildren(canvas);
+// Low-power fallback. Assemble the same bays once as textured planes. Moving
+// one parent replaces hundreds of CPU canvas crops and repaints per frame.
+export function softwareArcade(host: HTMLElement, images: HTMLImageElement[]): ArcadeCamera {
+  const world=document.createElement("div");
+  const [stone, tile, garden, room]=images.map(image=>'url("'+image.src+'")');
+  const scale=64;
+  const px=(n:number)=>n*scale+"px";
+  Object.assign(world.style,{position:"absolute",left:"50%",top:"50%",transformStyle:"preserve-3d",
+    transformOrigin:"0 0",width:"0px",height:"0px",willChange:"transform"});
+  function surface(x:number,y:number,z:number,w:number,h:number,rotation:string,background:string) {
+    const plane=document.createElement("div");
+    Object.assign(plane.style,{
+      position:"absolute",left:"0px",top:"0px",width:px(w),height:px(h),background,
+      transformOrigin:"0 0",transform:"translate3d("+px(x)+","+px(-y)+","+px(-z)+") "+rotation
+    });
+    world.appendChild(plane);
+  }
+  const across="rotateX(-90deg)", side="rotateY(90deg)";
+  const trees=garden+" center / 100% 100% no-repeat #8d8849";
+  surface(-6.25,5.42,24.6,12.5,6.2,"",trees);
+  for (let j=0;j<6;j++) {
+    surface(-6,5.8,4.5*j,4.55,6.5,side,trees);
+  }
+  // Keep each panel shorter than its near clipping distance. A single plane
+  // crossing the eye can disappear in browsers with software compositing.
+  for (let j=0;j<20;j++) {
+    const shade="linear-gradient(90deg,#33251177,transparent 45% 89%,#2111055e)";
+    // One continuous stone texture across the walking path. Alternate the
+    // direction of the panels so their adjoining edges match.
+    const flipped = j%2 === 1;
+    const edge=1.25*(flipped ? j+1 : j);
+    surface(-6.1,0,edge,8.3,1.26,flipped ? "rotateX(90deg)" : across,
+      shade+", "+tile+" right center / 56% 100% repeat-x #cba885");
+  }
+  // A return wall closes the wing beyond the final glass bay.
+  surface(1.55,3.45,20.41,4.8,3.46,"","linear-gradient(90deg,#39251a,#684635)");
+  for(let j=0;j<16;j++) {
+    surface(-2.72,3.45,1.275*j,4.42,1.3,across,
+      (j%2?"radial-gradient(circle at 61% 50%,#fffad6 0 1.5%,#76512f 2%,#ffc98260 2.6%,transparent 10%), ":"")+
+      "linear-gradient(90deg,#7d4d2f,#d8b48b 55%,#93603d)");
+    surface(1.55,3.45,1.275*j,1.3,3.465,side,
+      "linear-gradient(180deg,#2c1b0fe6,transparent 12%,#2c1b0f66 88%,#2c1b0fe6), "+
+      room+" "+j%4*33.333+"% 50% / 400% 100% no-repeat #422a1a");
+  }
+  for(let i=0;i<route.bays;i++) {
+    const z=route.first+i*route.pitch;
+    surface(-2.54,3.45,z,1.065,3.46,"",stone+" 9.5% 3.5% / 666% 146% no-repeat #c4a48a");
+    surface(-2.54,3.45,z+.83,1.065,3.46,"","linear-gradient(#3e2b1966,#26120955), "+stone+" 9.5% 3.5% / 666% 146% no-repeat #c4a48a");
+    surface(-1.49,3.45,z,.84,3.46,side,"linear-gradient(#351f0d55,#4a2c1855), "+stone+" 24.3% 16% / 3300% 112% no-repeat #947555");
+    surface(1.43,3.45,z,.16,3.46,"","linear-gradient(90deg,#533320,#b8905c 30%,#36241a 40%)");
+    surface(1.43,3.45,z,.345,3.46,side,"linear-gradient(90deg,#341f10,#755237 40%,#3c2819)");
+    if(i<route.bays-1) surface(1.48,3.45,z+1.46,.09,3.46,"","#392413");
+  }
+  host.replaceChildren(world);
+  let focal=0;
   return {
-    dispose(){canvas.remove();},
     draw(width,height,t) {
-      const d=Math.min(devicePixelRatio,1440/Math.max(width,height),Math.sqrt(1260000/(width*height)));
-      const w=Math.round(width*d),h=Math.round(height*d);
-      if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
-      const f=Math.max(w*.56,h*.76),cx=w*.5,cy=h*.5;
-      const x=.065*Math.sin(t*6.283),y=1.69+.018*Math.sin(t*9.425),z=.095+(route.end-.095)*t;
-      const s=(v:number)=>f/Math.max(.05,v-z);
-      const sky=(k:number)=>cy-(3.45-y)*k;
-      const base=(k:number)=>cy+y*k;
-      const wall=(k:number)=>cx+(1.55-x)*k;
-      const scale=s(24.6), far=s(20.4);
-      const border=Math.round(base(scale));
-      const opening=scale*12.4;
-      const start=cx-opening*.5-x*scale;
-      ctx.drawImage(garden,0,0,w,h);
-      ctx.drawImage(garden,start,cy-(5.42-y)*scale,opening,opening/2);
-      ctx.fillStyle="#c7a27e";
-      ctx.fillRect(0,border,w,h-border);
-      for(let v=border;v<h;v+=2){
-        const k=(v-cy)/y, at=z+f/k;
-        const strip=Math.min(paving.height-3,repeat((at+.37)/4.5)*paving.height);
-        const span=k*3.45;
-        const ox=cx-x*k-span/2;
-        ctx.drawImage(paving,0,strip,paving.width,3,ox,v,span+1,2);
-        if(ox>0)ctx.drawImage(paving,0,strip,paving.width,3,ox-span,v,span+1,2);
-        if(ox+span<w)ctx.drawImage(paving,0,strip,paving.width,3,ox+span,v,span+1,2);
-      }
-      function polygon(color:string|CanvasGradient,...points:number[]){
-        ctx.beginPath();
-        ctx.moveTo(points[0],points[1]);
-        for(let j=2;j<points.length;j+=2)ctx.lineTo(points[j],points[j+1]);
-        ctx.closePath();ctx.fillStyle=color;ctx.fill();
-      }
-      const a=cx-(2.7+x)*far,b=wall(far),top=sky(far);
-      if(top>0){
-        const wood=ctx.createLinearGradient(0,0,0,top);
-        wood.addColorStop(0,"#c79b71");wood.addColorStop(1,"#a3744d");
-        const k=cy/(3.45-y);
-        polygon(wood,a,top,b,top,wall(k),0,cx-(2.7+x)*k,0);
-        for(let j=0;j<route.bays;j++){
-          const l=s(j*route.pitch+1.475);
-          if(sky(l)<0)continue;
-          ctx.beginPath();ctx.ellipse(cx-x*l,sky(l),.06*l,.02*l,0,0,Math.PI*2);
-          ctx.fillStyle="#fff2c1";ctx.fill();ctx.strokeStyle="#604328";ctx.stroke();
-        }
-      }
-      for(let u=Math.max(0,Math.floor(b));u<w;u+=2){
-        const k=(u-cx)/(1.55-x),at=z+f/k;
-        const p=repeat((at+.5)/7.);
-        ctx.drawImage(room,p*(room.width-3),0,3,room.height,u,sky(k),2,3.45*k);
-      }
-      if(b<w){
-        const r=(w-cx)/(1.55-x);
-        polygon("#40250544",b,top,w,sky(r),w,base(r),b,base(far));
-      }
-      for(let j=route.bays-1;j>=0;j--){
-        const v=route.first+j*route.pitch;
-        for(const dz of [2.56,1.46,.33,0]){
-          if(v+dz>20.4)continue;
-          const depth=s(v+dz),u=cx+(1.48-x)*depth;
-          if(u>w) continue;
-          const l=dz===0?.13:.043;
-          ctx.fillStyle="#392111";ctx.fillRect(u,sky(depth),l*depth,3.45*depth);
-          ctx.fillStyle="#b58955";ctx.fillRect(u,sky(depth),.012*depth,3.45*depth);
-        }
-        const near=s(v),back=s(v+.82);
-        const u=cx-(1.5+x)*near,right=cx-(1.5+x)*back;
-        if(right<0)continue;
-        const shade=ctx.createLinearGradient(u,0,right,0);
-        shade.addColorStop(0,"#956d4b");shade.addColorStop(1,"#65472e");
-        polygon(shade,u,sky(near),right,sky(back),right,base(back),u,base(near));
-        if(u>0)ctx.drawImage(stone,156,10,288,558,u-near*1.04,sky(near),near*1.04+1,3.45*near);
-      }
-    }
+      const f=Math.max(width*.56,height*.76);
+      if (f!==focal) { host.style.perspective=f+"px"; focal=f; }
+      const z=f+depth(t,width/height)*scale;
+      world.style.transform="translate3d("+px(-.065*Math.sin(t*6.283))+","+
+        px(1.69+.018*Math.sin(t*9.425))+","+z+"px)";
+    },
+    dispose(){world.remove();host.style.removeProperty("perspective");},
   };
 }

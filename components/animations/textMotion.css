@@ -60,3 +60,19 @@
 @media (forced-colors: active) {
   .site-nav a:not(.nav-action) { -webkit-text-fill-color: currentColor; }
 }
+
+/* The observer changes state at viewport edges, never for every scroll pixel. */
+@media (prefers-reduced-motion:no-preference) {
+  [data-enter="below"]:not(:focus-within) {opacity:0;translate:0 14px}
+  [data-enter="above"]:not(:focus-within) {opacity:0;translate:0 -14px}
+  [data-enter="shown"] {transition:opacity .34s ease,translate .45s cubic-bezier(.22,.72,.25,1)}
+}
+@media (pointer:coarse), (hover:none), (max-width:900px) {
+  html body .site-nav, html[data-theme=dark] body .site-nav {
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+    background:color-mix(in srgb,var(--brand-background) 96%,transparent);
+    box-shadow:0 4px 16px #00000012;
+  }
+  html body #projects [data-play], html body .ae-entry .ae-skip {backdrop-filter:none}
+  .at-dialog::backdrop {backdrop-filter:none}
+}

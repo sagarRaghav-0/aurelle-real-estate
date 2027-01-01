@@ -3,8 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { ArrowUpRight, ArrowLeft, ArrowRight, X } from "lucide-react";
-import { useGSAP } from "@gsap/react";
-import { setupReading } from "@/components/animations/scrollText";
+import { useReading } from "@/components/animations/motion";
 import { siteConfig } from "@/config/site";
 import { team, teamNotice, type Member } from "@/config/team";
 import EnquiryActions from "@/components/ui/EnquiryActions";
@@ -20,9 +19,7 @@ export default function Team() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, select] = useState(0);
   const person = team[index];
-  useGSAP(() => {
-    if (root.current) return setupReading(root.current);
-  }, {scope: root});
+  useReading(root);
 
   if (!person) return null;
   function change(i:number) {

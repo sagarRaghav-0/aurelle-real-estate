@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import ProjectPicture from "@/components/ui/ProjectPicture";
 import Entrance from "./Entrance";
 import { useRef, useState } from "react";
-import { useGSAP } from "@gsap/react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Expand, X } from "lucide-react";
-import { setupReading } from "@/components/animations/scrollText";
+import { useReading } from "@/components/animations/motion";
 import { siteConfig } from "@/config/site";
 import type { Project } from "@/config/projects";
 import EnquiryActions from "@/components/ui/EnquiryActions";
@@ -16,7 +16,7 @@ type Props = { item: Project; next: Pick<Project,"slug" | "title" | "image"> | n
 function Contact({ item }: {item: Project}) {
   const [message, edit] = useState(`Hello ${siteConfig.name}, ${item.enquiry}`);
   return (
-    <section id="contact" className={styles.contact}>
+    <section id="contact" tabIndex={-1} className={styles.contact}>
       <div className={styles.wrap}>
         <div>
           <p className={styles.eyebrow} data-reveal="">{item.title}</p>
@@ -37,9 +37,7 @@ export default function ProjectStory({item, next}: Props) {
   const page = useRef<HTMLElement>(null);
   const viewer = useRef<HTMLDialogElement>(null);
   const [detail, showDetail] = useState(false);
-  useGSAP(() => {
-    if (page.current) return setupReading(page.current);
-  }, { scope: page });
+  useReading(page);
   const facts = [
     ["Location",item.location], ["Scope",item.scope], ["Layout",item.layout], ["Stage",item.status],
   ].filter(([,value])=>value);
@@ -51,7 +49,7 @@ export default function ProjectStory({item, next}: Props) {
     <main ref={page} className={styles.story}>
       <Entrance slug={item.slug} title={item.title} image={item.image}>
       <header className={styles.hero}>
-        <Image src={item.image} alt={item.alt} fill unoptimized loading="eager"/>
+        <ProjectPicture src={item.image} alt={item.alt} eager/>
         <div className={styles.lead}>
           <a href="/#projects"><ArrowLeft size={17}/> All projects</a>
           <div>
