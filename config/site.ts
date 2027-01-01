@@ -11,7 +11,7 @@ export const siteConfig = {
     logo: "/branding/logo.svg",
 
     contact: {
-        email: "",
+        email: "sagarraghav071220@gmail.com",
         phone: "",
         whatsapp: "",
         address: "",
@@ -37,6 +37,7 @@ export const siteConfig = {
         enable3DExperience: true,
         enableSmoothScroll: true,
         enableCustomCursor: true,
+        enableIntro: true,
         showTeam: true,
         showTestimonials: false,
         showWhatsapp: false,

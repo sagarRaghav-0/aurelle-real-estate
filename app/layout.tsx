@@ -6,14 +6,18 @@ import type { CSSProperties } from "react";
 import SmoothScroll from "@/components/animations/SmoothScroll";
 import Navbar from "@/components/layout/Navbar";
 import { siteConfig } from "@/config/site";
+import { origin, publicSite } from "@/config/seo";
 import { theme } from "@/config/theme";
 import "lenis/dist/lenis.css";
 import "./appearance.css";
 import "./globals.css";
+import "./finishing.css";
+import Arrival from "@/components/ui/Arrival";
+import Pointer from "@/components/ui/Pointer";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "variable",
   style: ["normal", "italic"],
   variable: "--font-cormorant",
   display: "swap",
@@ -26,7 +30,12 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: `${siteConfig.name} | ${siteConfig.tagline}`,
+  metadataBase: new URL(origin),
+  title: siteConfig.name,
+  applicationName: siteConfig.name,
+  robots: publicSite
+    ? { index: true, follow: true, googleBot: { "max-image-preview": "large" } }
+    : { index: false, follow: false },
   description: siteConfig.description,
 };
 
@@ -35,7 +44,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       suppressHydrationWarning
       className={`${cormorant.variable} ${outfit.variable}`}
       style={theme as CSSProperties}
@@ -43,6 +52,8 @@ export default function RootLayout({
       <body className="antialiased">
         <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem>
           {siteConfig.features.enableSmoothScroll && <SmoothScroll />}
+          {siteConfig.features.enableIntro && <Arrival />}
+          {siteConfig.features.enableCustomCursor && <Pointer />}
           <Navbar />
           {children}
         </ThemeProvider>

@@ -7,6 +7,10 @@ import Contact from "@/components/sections/Contact";
 import VillaReveal from "@/components/experience/VillaReveal";
 import { experience } from "@/config/experience";
 
+import { seo, structuredData } from "@/config/seo";
+
+export const metadata = seo();
+
 export default function Home() {
   const hero = (
     <section
@@ -35,6 +39,7 @@ export default function Home() {
 
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
       {experience.enabled ? <VillaReveal>{hero}</VillaReveal> : hero}
       <About />
       <Services />

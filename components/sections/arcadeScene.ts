@@ -4,7 +4,7 @@ export const surfaces = [
   "/contact/neem-wide.webp",
   "/contact/limestone.webp",
   "/contact/neem-garden.webp",
-  "/contact/lounge.webp",
+  "/projects/loft.webp", // Shared with the carousel so the lounge texture is downloaded once.
 ];
 
 type Point = [number, number, number];

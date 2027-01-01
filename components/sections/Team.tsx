@@ -2,42 +2,17 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ArrowUpRight, ArrowLeft, ArrowRight, X, Check, Copy } from "lucide-react";
+import { ArrowUpRight, ArrowLeft, ArrowRight, X } from "lucide-react";
 import { useGSAP } from "@gsap/react";
 import { setupReading } from "@/components/animations/scrollText";
 import { siteConfig } from "@/config/site";
 import { team, teamNotice, type Member } from "@/config/team";
+import EnquiryActions from "@/components/ui/EnquiryActions";
 import "./team.css";
 
 function ContactMember({ person }: { person: Member }) {
-  const [state, setState] = useState("ready");
-  const { email, whatsapp, phone } = siteConfig.contact;
-  const digits = (s:string) => s.replace(/\D/g,"");
-  const message = `Hello ${siteConfig.name}, could I speak with ${person.name} about my project?`;
-  const body = encodeURIComponent(message);
-  const mail = (address:string) => "mailto:" + address + "?subject=" +
-    encodeURIComponent("Project enquiry for "+person.name) + "&body=" + body;
-  const href = person.email ? mail(person.email) :
-    siteConfig.features.showWhatsapp && digits(whatsapp) ? "https://wa.me/"+digits(whatsapp)+"?text="+body :
-    email ? mail(email) : digits(phone) ? "tel:"+phone : "";
-
-  if (href) return <a className="at-action" href={href}>
-    {href.startsWith("tel:") ? "Call the office" : href.startsWith("https:") ? "Open WhatsApp" : "Draft email"}
-    <ArrowUpRight size={18}/>
-  </a>;
-
-  async function copy() {
-    try { await navigator.clipboard.writeText(message); setState("copied"); }
-    catch { setState("manual"); }
-  }
-
-  if (state==="manual") return <label className="at-manual">Select and copy your enquiry
-    <textarea aria-label="Enquiry" readOnly value={message} rows={3} autoFocus onFocus={e=>e.currentTarget.select()}/>
-  </label>;
-
-  return <button type="button" className="at-action" onClick={copy} aria-live="polite">
-    {state==="copied" ? <>Copied <Check size={16}/></> : <>Copy enquiry <Copy size={16}/></>}
-  </button>;
+  return <EnquiryActions topic={"Project enquiry for " + person.name} email={person.email || siteConfig.contact.email}
+    message={`Hello ${siteConfig.name}, could I speak with ${person.name} about my project?`} />;
 }
 
 export default function Team() {

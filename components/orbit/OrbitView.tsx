@@ -3,13 +3,27 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
-import { mountOrbit } from "./controls";
 import styles from "./OrbitView.module.css";
 
 export default function OrbitView({ title, drawing }: {title:string; drawing:string}) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (host.current) return mountOrbit(host.current, drawing);
+    const element = host.current;
+    if (!element) return;
+    let stopped = false;
+    let dispose: (() => void) | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      import("./controls").then(({ mountOrbit }) => {
+        if (!stopped) dispose = mountOrbit(element, drawing);
+      }).catch(() => {
+        // If the chunk fails, keep the accessible architectural drawing.
+        element.removeAttribute("data-ready");
+      });
+    }, { rootMargin: "900px 0px" });
+    observer.observe(element);
+    return () => { stopped = true; observer.disconnect(); dispose?.(); };
   }, [drawing]);
 
   return (
@@ -27,3 +41,4 @@ export default function OrbitView({ title, drawing }: {title:string; drawing:str
     </div>
   );
 }
+

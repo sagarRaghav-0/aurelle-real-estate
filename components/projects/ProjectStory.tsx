@@ -4,33 +4,17 @@ import Image from "next/image";
 import Entrance from "./Entrance";
 import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Copy, Check, Expand, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Expand, X } from "lucide-react";
 import { setupReading } from "@/components/animations/scrollText";
 import { siteConfig } from "@/config/site";
 import type { Project } from "@/config/projects";
+import EnquiryActions from "@/components/ui/EnquiryActions";
 import styles from "./Story.module.css";
 
 type Props = { item: Project; next: Pick<Project,"slug" | "title" | "image"> | null };
 
 function Contact({ item }: {item: Project}) {
-  const {email, phone, whatsapp} = siteConfig.contact;
-  const digits = (value:string) => value.replace(/\D/g,"");
   const [message, edit] = useState(`Hello ${siteConfig.name}, ${item.enquiry}`);
-  const [copied, set] = useState(false);
-  const field = useRef<HTMLTextAreaElement>(null);
-  const encoded = encodeURIComponent(message);
-  const useChat = siteConfig.features.showWhatsapp && Boolean(digits(whatsapp));
-  const link = useChat ? "https://wa.me/" + digits(whatsapp) + "?text=" + encoded :
-    email ? "mailto:" + email + "?subject=" + encodeURIComponent(item.title) + "&body=" + encoded : "";
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(message);
-      set(true);
-    } catch {
-      field.current?.focus();
-      field.current?.select();
-    }
-  }
   return (
     <section id="contact" className={styles.contact}>
       <div className={styles.wrap}>
@@ -40,15 +24,9 @@ function Contact({ item }: {item: Project}) {
         </div>
         <div>
           <label htmlFor="message">Your enquiry</label>
-          <textarea ref={field} id="message" value={message} rows={3}
-            onChange={e=>{edit(e.target.value);set(false);}}/>
-          <div className={styles.actions}>
-            {link ? <a href={link}>{useChat ? "Open WhatsApp" : "Draft email"} <ArrowUpRight size={18}/></a> :
-              <button type="button" onClick={copy} disabled={!message.trim()} aria-live="polite">
-                {copied ? <>Copied <Check size={17}/></> : <>Copy enquiry <Copy size={16}/></>}
-              </button>}
-            {digits(phone) && <a href={"tel:"+phone}>Call the team <ArrowUpRight size={17}/></a>}
-          </div>
+          <textarea id="message" data-lenis-prevent="" maxLength={650} value={message} rows={3}
+            onChange={e=>edit(e.target.value)}/>
+          <EnquiryActions topic={item.title} message={message} />
         </div>
       </div>
     </section>
@@ -104,7 +82,7 @@ export default function ProjectStory({item, next}: Props) {
       <section id="design" className={styles.design}>
         <figure>
           <button onClick={()=>expand(true)} aria-label="Enlarge detail image">
-            <Image src={item.detail} alt={item.detailAlt} fill unoptimized/>
+            <Image src={item.detail} alt={item.detailAlt} fill sizes="(max-width: 620px) 88vw, 544px"/>
             <span><Expand size={18}/></span>
           </button>
           <figcaption>{item.caption} <span>{item.credit}</span></figcaption>
@@ -133,7 +111,7 @@ export default function ProjectStory({item, next}: Props) {
       <footer className={styles.footer}>
         <a href="/#projects"><ArrowLeft size={17}/> All projects</a>
         {next && <a href={"/projects/"+next.slug}>
-          <Image width={96} height={68} src={next.image} alt="" unoptimized/>
+          <Image width={104} height={77} src={next.image} alt=""/>
           <div><small>Next project</small><h3>{next.title}</h3></div><ArrowRight strokeWidth={1.25}/>
         </a>}
       </footer>

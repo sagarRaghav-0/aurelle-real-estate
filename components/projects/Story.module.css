@@ -112,3 +112,24 @@
   .footer a:last-child svg {margin-left:auto;}
   .footer h3 {font-size:1.65rem;}
 }
+
+.wrap > * {min-width:0}
+.viewer nav {max-width:96vw;justify-content:center}
+.viewer nav button {flex-shrink:0}
+@media(max-width:480px) {
+  .story h2 {font-size:clamp(2.35rem,10.4vw,3rem)}
+  .lead h1 {font-size:clamp(2.75rem,13vw,4rem);overflow-wrap:break-word}
+  .lead .links {gap:clamp(.85rem,4vw,1.5rem);flex-wrap:wrap}
+  .lead .links a {gap:.38rem;font-size:.9rem}
+  .hero p {flex-wrap:wrap}
+  .viewer nav {gap:.55rem;font-size:.74rem}
+  .viewer nav span {white-space:normal;text-align:center}
+  .footer h3 {font-size:1.5rem}
+  .footer a:last-child svg {flex-shrink:0}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .lead {padding-block:5rem 2.5rem}
+  .lead h1 {font-size:min(10vw,15svh);margin:.5rem 0}
+  .hero button {top:5rem;bottom:auto}
+  .hero small {bottom:.6rem}
+}

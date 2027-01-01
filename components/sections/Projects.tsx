@@ -19,6 +19,7 @@ export default function Projects() {
   const drag = useRef<{ id: number; x: number; y: number; dx: number } | null>(null);
   const pending = useRef(0);
   const [index, select] = useState(0);
+  const [nearby, setNearby] = useState(false);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
@@ -33,7 +34,14 @@ export default function Projects() {
   }, { scope: section });
 
   useEffect(() => {
-    if (!stage.current || count < 2) return;
+    if (!stage.current) return;
+    const preload = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNearby(true);
+        preload.disconnect();
+      }
+    }, { rootMargin: "1050px 0px" });
+    preload.observe(stage.current);
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
     const motion = () => { setReduced(mq.matches); setPaused(mq.matches); };
     motion();
@@ -47,6 +55,7 @@ export default function Projects() {
     document.addEventListener("visibilitychange", visibility);
     mq.addEventListener("change", motion);
     return () => {
+      preload.disconnect();
       observer.disconnect();
       document.removeEventListener("visibilitychange", visibility);
       mq.removeEventListener("change", motion);
@@ -145,10 +154,11 @@ export default function Projects() {
             {(count > 1 ? [-1,0,1] : [0]).map(offset => {
               const item = projects[wrap(index + offset)];
               return <div key={offset} style={{transform:`translateX(${offset*100}%)`}} aria-hidden={offset!==0}>
-                <Image src={item.image} alt={item.alt} unoptimized fill draggable={false}/>
+                {nearby && <Image src={item.image} alt={item.alt} unoptimized loading="eager" fill draggable={false}/>}
               </div>;
             })}
           </div>
+          <noscript><Image src={project.image} alt={project.alt} unoptimized fill /></noscript>
           <small data-reveal="" className={styles.credit}>{project.credit}</small>
           {count > 1 && <button type="button" data-play="" className={styles.play}
             aria-label={paused ? "Play slideshow" : "Pause slideshow"}
@@ -170,12 +180,24 @@ export default function Projects() {
           {count > 1 && <div className={styles.strip} role="group" aria-label="Choose a project">
             {projects.map((item,i) => <button key={item.slug} type="button" aria-label={item.title}
               aria-pressed={index===i} onClick={() => go(i, i===wrap(index-1) ? -1 : 1)}>
-              <Image src={item.image} alt="" fill unoptimized draggable={false}/>
+              {nearby && <Image src={item.image} alt="" fill unoptimized draggable={false}/>}
             </button>)}
           </div>}
           {playing && !reduced && <div key={index} className={styles.progress} style={{animationDuration:slideDelay+"ms"}}/>}
         </div>
-        {count>1 && <div className={styles.hint}><MoveHorizontal size={16}/> Drag or swipe to explore</div>}
+        {count>1 && <div className={styles.browse}>
+          <span className={styles.hint}><MoveHorizontal size={16}/> Drag or swipe to explore</span>
+          <details>
+            <summary>All projects</summary>
+            <nav aria-label="All projects">
+              {projects.map(item =>
+                <a key={item.slug} href={`/projects/${item.slug}`}>
+                  {item.title} <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              )}
+            </nav>
+          </details>
+        </div>}
       </div>
     </section>
   );
